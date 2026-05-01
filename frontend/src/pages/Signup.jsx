@@ -1,83 +1,82 @@
 import { useState, useContext } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
+import { CheckSquare } from 'lucide-react';
 import AuthContext from '../context/AuthContext';
 
 const Signup = () => {
-  const [formData, setFormData] = useState({
-    name: '',
-    email: '',
-    password: '',
-    role: 'member'
-  });
+  const [formData, setFormData] = useState({ name: '', email: '', password: '', role: 'member' });
   const [error, setError] = useState('');
+  const [isLoading, setIsLoading] = useState(false);
   const { signup } = useContext(AuthContext);
   const navigate = useNavigate();
 
-  const handleChange = (e) => {
-    setFormData({ ...formData, [e.target.name]: e.target.value });
-  };
-
   const handleSubmit = async (e) => {
     e.preventDefault();
+    setIsLoading(true);
+    setError('');
     try {
       await signup(formData.name, formData.email, formData.password, formData.role);
       navigate('/dashboard');
     } catch (err) {
       setError(err.response?.data?.message || 'Signup failed');
+    } finally {
+      setIsLoading(false);
     }
   };
 
   return (
-    <div className="min-h-screen flex items-center justify-center bg-gray-50 py-12 px-4 sm:px-6 lg:px-8">
-      <div className="max-w-md w-full space-y-8 bg-white p-10 rounded-xl shadow-lg">
-        <div>
-          <h2 className="mt-6 text-center text-3xl font-extrabold text-gray-900">
-            Create an account
-          </h2>
+    <div className="min-h-screen flex items-center justify-center bg-background py-12 px-4 sm:px-6 lg:px-8">
+      <div className="max-w-md w-full space-y-8 bg-white p-10 rounded-3xl shadow-xl shadow-gray-200/50 border border-gray-100">
+        <div className="text-center">
+          <div className="mx-auto flex items-center justify-center h-16 w-16 rounded-2xl bg-primary/10 mb-4">
+            <CheckSquare className="h-8 w-8 text-primary" />
+          </div>
+          <h2 className="text-3xl font-extrabold text-gray-900 tracking-tight">Create an account</h2>
+          <p className="mt-2 text-sm text-gray-500">Join your team's workspace</p>
         </div>
+        
         <form className="mt-8 space-y-6" onSubmit={handleSubmit}>
-          {error && <div className="text-red-500 text-sm text-center">{error}</div>}
-          <div className="rounded-md shadow-sm -space-y-px">
+          {error && (
+            <div className="bg-red-50 text-danger text-sm p-4 rounded-xl border border-red-100 flex items-center gap-2">
+              <div className="w-2 h-2 rounded-full bg-danger"></div>
+              {error}
+            </div>
+          )}
+          
+          <div className="space-y-4">
             <div>
+              <label className="block text-sm font-medium text-gray-700 mb-1">Full Name</label>
               <input
-                name="name"
-                type="text"
-                required
-                className="appearance-none rounded-none relative block w-full px-3 py-2 border border-gray-300 placeholder-gray-500 text-gray-900 rounded-t-md focus:outline-none focus:ring-primary focus:border-primary focus:z-10 sm:text-sm"
-                placeholder="Full Name"
-                value={formData.name}
-                onChange={handleChange}
+                name="name" type="text" required
+                className="w-full px-4 py-3 border border-gray-200 rounded-xl focus:ring-2 focus:ring-primary/20 focus:border-primary outline-none transition"
+                placeholder="John Doe"
+                value={formData.name} onChange={e => setFormData({...formData, name: e.target.value})}
               />
             </div>
             <div>
+              <label className="block text-sm font-medium text-gray-700 mb-1">Email address</label>
               <input
-                name="email"
-                type="email"
-                required
-                className="appearance-none rounded-none relative block w-full px-3 py-2 border border-gray-300 placeholder-gray-500 text-gray-900 focus:outline-none focus:ring-primary focus:border-primary focus:z-10 sm:text-sm"
-                placeholder="Email address"
-                value={formData.email}
-                onChange={handleChange}
+                name="email" type="email" required
+                className="w-full px-4 py-3 border border-gray-200 rounded-xl focus:ring-2 focus:ring-primary/20 focus:border-primary outline-none transition"
+                placeholder="you@example.com"
+                value={formData.email} onChange={e => setFormData({...formData, email: e.target.value})}
               />
             </div>
             <div>
+              <label className="block text-sm font-medium text-gray-700 mb-1">Password</label>
               <input
-                name="password"
-                type="password"
-                required
-                minLength="6"
-                className="appearance-none rounded-none relative block w-full px-3 py-2 border border-gray-300 placeholder-gray-500 text-gray-900 focus:outline-none focus:ring-primary focus:border-primary focus:z-10 sm:text-sm"
-                placeholder="Password (min 6 chars)"
-                value={formData.password}
-                onChange={handleChange}
+                name="password" type="password" required minLength="6"
+                className="w-full px-4 py-3 border border-gray-200 rounded-xl focus:ring-2 focus:ring-primary/20 focus:border-primary outline-none transition"
+                placeholder="Min 6 characters"
+                value={formData.password} onChange={e => setFormData({...formData, password: e.target.value})}
               />
             </div>
             <div>
+              <label className="block text-sm font-medium text-gray-700 mb-1">Account Role</label>
               <select
                 name="role"
-                className="appearance-none rounded-none relative block w-full px-3 py-2 border border-gray-300 placeholder-gray-500 text-gray-900 rounded-b-md focus:outline-none focus:ring-primary focus:border-primary focus:z-10 sm:text-sm"
-                value={formData.role}
-                onChange={handleChange}
+                className="w-full px-4 py-3 border border-gray-200 rounded-xl focus:ring-2 focus:ring-primary/20 focus:border-primary outline-none transition bg-white"
+                value={formData.role} onChange={e => setFormData({...formData, role: e.target.value})}
               >
                 <option value="member">Member</option>
                 <option value="admin">Admin</option>
@@ -88,16 +87,21 @@ const Signup = () => {
           <div>
             <button
               type="submit"
-              className="group relative w-full flex justify-center py-2 px-4 border border-transparent text-sm font-medium rounded-md text-white bg-primary hover:bg-indigo-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-primary"
+              disabled={isLoading}
+              className="w-full flex justify-center py-3 px-4 border border-transparent text-sm font-bold rounded-xl text-white bg-primary hover:bg-indigo-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-primary transition shadow-md shadow-primary/20 disabled:opacity-70 disabled:cursor-not-allowed"
             >
-              Sign up
+              {isLoading ? 'Creating account...' : 'Create account'}
             </button>
           </div>
         </form>
+        
         <div className="text-center text-sm">
-          <Link to="/login" className="font-medium text-primary hover:text-indigo-500">
-            Already have an account? Sign in
-          </Link>
+          <p className="text-gray-500">
+            Already have an account?{' '}
+            <Link to="/login" className="font-bold text-primary hover:text-indigo-700 transition">
+              Sign in
+            </Link>
+          </p>
         </div>
       </div>
     </div>
