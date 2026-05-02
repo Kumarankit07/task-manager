@@ -40,9 +40,9 @@ const Tasks = () => {
 
   const getStatusBadge = (status) => {
     switch (status) {
-      case 'completed': return <span className="px-3 py-1 bg-green-100 text-success rounded-full text-xs font-bold uppercase tracking-wider">Done</span>;
-      case 'in-progress': return <span className="px-3 py-1 bg-blue-100 text-blue-600 rounded-full text-xs font-bold uppercase tracking-wider">In Progress</span>;
-      default: return <span className="px-3 py-1 bg-yellow-100 text-warning rounded-full text-xs font-bold uppercase tracking-wider">To Do</span>;
+      case 'completed': return <span className="px-3 py-1 bg-emerald-500/20 text-emerald-400 text-emerald-400 rounded-full text-xs font-bold uppercase tracking-wider">Done</span>;
+      case 'in-progress': return <span className="px-3 py-1 bg-blue-500/20 text-blue-400 text-blue-600 rounded-full text-xs font-bold uppercase tracking-wider">In Progress</span>;
+      default: return <span className="px-3 py-1 bg-amber-500/20 text-amber-400 text-amber-400 rounded-full text-xs font-bold uppercase tracking-wider">To Do</span>;
     }
   };
 
@@ -59,25 +59,25 @@ const Tasks = () => {
     <div className="max-w-6xl">
       <div className="flex flex-col md:flex-row md:items-center justify-between mb-8 gap-4">
         <div>
-          <h1 className="text-3xl font-bold text-gray-900">All Tasks</h1>
-          <p className="text-gray-500 mt-1">View and manage all your assigned tasks across projects.</p>
+          <h1 className="text-3xl font-bold text-slate-100">All Tasks</h1>
+          <p className="text-slate-400 mt-1">View and manage all your assigned tasks across projects.</p>
         </div>
         
         <div className="flex flex-wrap items-center gap-3">
           <div className="relative">
-            <Search className="w-5 h-5 absolute left-3 top-1/2 -translate-y-1/2 text-gray-400" />
+            <Search className="w-5 h-5 absolute left-3 top-1/2 -translate-y-1/2 text-slate-400" />
             <input 
               type="text" 
               placeholder="Search tasks..." 
-              className="pl-10 pr-4 py-2 border border-gray-200 rounded-xl focus:ring-2 focus:ring-primary/20 outline-none w-64"
+              className="pl-10 pr-4 py-2 border-slate-700/50 rounded-xl focus:ring-2 focus:ring-primary/20 outline-none w-64"
               value={searchTerm}
               onChange={e => setSearchTerm(e.target.value)}
             />
           </div>
           <div className="relative">
-            <Filter className="w-5 h-5 absolute left-3 top-1/2 -translate-y-1/2 text-gray-400" />
+            <Filter className="w-5 h-5 absolute left-3 top-1/2 -translate-y-1/2 text-slate-400" />
             <select 
-              className="pl-10 pr-8 py-2 border border-gray-200 rounded-xl appearance-none bg-white focus:ring-2 focus:ring-primary/20 outline-none cursor-pointer"
+              className="pl-10 pr-8 py-2 border-slate-700/50 rounded-xl appearance-none bg-slate-800/80 backdrop-blur-sm border-slate-700/50 focus:ring-2 focus:ring-primary/20 outline-none cursor-pointer"
               value={statusFilter}
               onChange={e => setStatusFilter(e.target.value)}
             >
@@ -90,32 +90,32 @@ const Tasks = () => {
         </div>
       </div>
 
-      <div className="bg-white shadow-sm rounded-2xl border border-gray-100 overflow-hidden">
+      <div className="bg-slate-800/80 backdrop-blur-sm border-slate-700/50 shadow-sm rounded-2xl border-slate-700/50 overflow-hidden">
         {filteredTasks.length > 0 ? (
-          <ul className="divide-y divide-gray-100">
+          <ul className="divide-y divide-slate-700/50">
             {filteredTasks.map((task) => (
-              <li key={task._id} className="p-6 hover:bg-gray-50/50 transition">
+              <li key={task._id} className="p-6 hover:bg-slate-900/50 transition">
                 <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
                   <div className="flex-1">
                     <div className="flex items-center gap-3 mb-2">
-                      <h3 className="text-lg font-bold text-gray-900">{task.title}</h3>
+                      <h3 className="text-lg font-bold text-slate-100">{task.title}</h3>
                       {getStatusBadge(task.status)}
                     </div>
-                    {task.description && <p className="text-sm text-gray-500 mb-3">{task.description}</p>}
+                    {task.description && <p className="text-sm text-slate-400 mb-3">{task.description}</p>}
                     
-                    <div className="flex flex-wrap items-center gap-4 text-xs font-medium text-gray-500">
-                      <div className="flex items-center gap-1.5 bg-gray-100 px-2.5 py-1 rounded-lg">
-                        <UserIcon className="w-4 h-4 text-gray-400" />
-                        Assignee: <span className="text-gray-700">{task.assignedTo?.name || 'Unassigned'}</span>
+                    <div className="flex flex-wrap items-center gap-4 text-xs font-medium text-slate-400">
+                      <div className="flex items-center gap-1.5 bg-slate-800 px-2.5 py-1 rounded-lg">
+                        <UserIcon className="w-4 h-4 text-slate-400" />
+                        Assignee: <span className="text-slate-300">{task.assignedTo?.name || 'Unassigned'}</span>
                       </div>
-                      <div className="flex items-center gap-1.5 bg-gray-100 px-2.5 py-1 rounded-lg">
-                        <CheckSquare className="w-4 h-4 text-gray-400" />
-                        Project: <span className="text-gray-700">{task.projectId?.name || 'Unknown'}</span>
+                      <div className="flex items-center gap-1.5 bg-slate-800 px-2.5 py-1 rounded-lg">
+                        <CheckSquare className="w-4 h-4 text-slate-400" />
+                        Project: <span className="text-slate-300">{task.projectId?.name || 'Unknown'}</span>
                       </div>
                       {task.dueDate && (
-                        <div className={`flex items-center gap-1.5 px-2.5 py-1 rounded-lg ${isOverdue(task.dueDate) && task.status !== 'completed' ? 'bg-red-50 text-danger' : 'bg-gray-100'}`}>
+                        <div className={`flex items-center gap-1.5 px-2.5 py-1 rounded-lg ${isOverdue(task.dueDate) && task.status !== 'completed' ? 'bg-red-50 text-red-400' : 'bg-slate-800'}`}>
                           <Calendar className="w-4 h-4" />
-                          Due: <span className={isOverdue(task.dueDate) && task.status !== 'completed' ? 'font-bold' : 'text-gray-700'}>
+                          Due: <span className={isOverdue(task.dueDate) && task.status !== 'completed' ? 'font-bold' : 'text-slate-300'}>
                             {new Date(task.dueDate).toLocaleDateString()}
                           </span>
                         </div>
@@ -124,11 +124,12 @@ const Tasks = () => {
                   </div>
                   
                   <div className="flex-shrink-0">
-                    <label className="block text-xs font-semibold text-gray-500 mb-1 uppercase tracking-wider">Update Status</label>
+                    <label className="block text-xs font-semibold text-slate-400 mb-1 uppercase tracking-wider">Update Status</label>
                     <select
-                      className="w-full md:w-auto text-sm border border-gray-200 rounded-xl shadow-sm focus:ring-2 focus:ring-primary/20 outline-none px-4 py-2 cursor-pointer bg-white"
+                      className="w-full md:w-auto text-sm border-slate-700/50 rounded-xl shadow-sm focus:ring-2 focus:ring-primary/20 outline-none px-4 py-2 cursor-pointer bg-slate-800/80 backdrop-blur-sm border-slate-700/50 disabled:opacity-50 disabled:cursor-not-allowed"
                       value={task.status}
                       onChange={(e) => updateStatus(task._id, e.target.value)}
+                      disabled={task.status === 'completed'}
                     >
                       <option value="pending">To Do</option>
                       <option value="in-progress">In Progress</option>
@@ -140,9 +141,9 @@ const Tasks = () => {
             ))}
           </ul>
         ) : (
-          <div className="py-20 text-center text-gray-500">
-            <CheckSquare className="w-12 h-12 mx-auto text-gray-300 mb-4" />
-            <p className="text-lg font-medium text-gray-900">No tasks found</p>
+          <div className="py-20 text-center text-slate-400">
+            <CheckSquare className="w-12 h-12 mx-auto text-slate-300 mb-4" />
+            <p className="text-lg font-medium text-slate-100">No tasks found</p>
             <p>Try adjusting your search or filters.</p>
           </div>
         )}

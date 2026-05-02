@@ -1,4 +1,5 @@
 const Project = require('../models/Project');
+const User = require('../models/User');
 
 // @desc    Get all projects
 // @route   GET /api/projects
@@ -27,11 +28,16 @@ const createProject = async (req, res) => {
   try {
     const { name, description, members } = req.body;
 
+    const projectMembers = members ? [...members] : [];
+    if (!projectMembers.includes(req.user.id)) {
+      projectMembers.push(req.user.id);
+    }
+
     const project = await Project.create({
       name,
       description,
       createdBy: req.user.id,
-      members: members || []
+      members: projectMembers
     });
 
     res.status(201).json(project);
@@ -45,22 +51,31 @@ const createProject = async (req, res) => {
 // @access  Private/Admin
 const addMember = async (req, res) => {
   try {
-    const { userId } = req.body;
+    const { email } = req.body;
     const project = await Project.findById(req.params.id);
 
     if (!project) {
       return res.status(404).json({ message: 'Project not found' });
     }
 
+    // Find user by email
+    const userToAdd = await User.findOne({ email });
+    if (!userToAdd) {
+      return res.status(404).json({ message: 'User with this email not found' });
+    }
+
     // Check if user is already a member
-    if (project.members.includes(userId)) {
+    if (project.members.includes(userToAdd._id)) {
       return res.status(400).json({ message: 'User is already a member of this project' });
     }
 
-    project.members.push(userId);
+    project.members.push(userToAdd._id);
     await project.save();
 
-    res.json(project);
+    // Re-fetch and populate members so the frontend gets the full member data immediately
+    const updatedProject = await Project.findById(req.params.id).populate('members', 'name email');
+
+    res.json(updatedProject);
   } catch (error) {
     res.status(500).json({ message: error.message });
   }

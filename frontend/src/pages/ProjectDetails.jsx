@@ -15,6 +15,10 @@ const ProjectDetails = () => {
   const [showTaskModal, setShowTaskModal] = useState(false);
   const [newTask, setNewTask] = useState({ title: '', description: '', assignedTo: '', dueDate: '', status: 'pending' });
 
+  // Member invite
+  const [inviteEmail, setInviteEmail] = useState('');
+  const [inviteError, setInviteError] = useState('');
+
   const fetchProjectData = async () => {
     try {
       const [projRes, tasksRes] = await Promise.all([
@@ -41,6 +45,18 @@ const ProjectDetails = () => {
       fetchProjectData();
     } catch (error) {
       console.error('Error updating task status', error);
+    }
+  };
+
+  const handleInvite = async (e) => {
+    e.preventDefault();
+    setInviteError('');
+    try {
+      await api.post(`/projects/${id}/add-member`, { email: inviteEmail });
+      setInviteEmail('');
+      fetchProjectData();
+    } catch (error) {
+      setInviteError(error.response?.data?.message || 'Error adding member');
     }
   };
 
@@ -72,8 +88,8 @@ const ProjectDetails = () => {
     <div className="h-full flex flex-col">
       <div className="mb-6 flex items-center justify-between">
         <div className="flex items-center gap-4">
-          <Link to="/projects" className="p-2 hover:bg-gray-100 rounded-lg transition"><ArrowLeft className="w-5 h-5 text-gray-500" /></Link>
-          <h1 className="text-3xl font-bold text-gray-900">{project.name}</h1>
+          <Link to="/projects" className="p-2 hover:bg-slate-800 rounded-lg transition"><ArrowLeft className="w-5 h-5 text-slate-400" /></Link>
+          <h1 className="text-3xl font-bold text-slate-100">{project.name}</h1>
         </div>
         {user?.role === 'admin' && (
           <button onClick={() => setShowTaskModal(true)} className="flex items-center gap-2 bg-primary hover:bg-indigo-700 text-white px-4 py-2 rounded-lg shadow-sm transition">
@@ -85,24 +101,40 @@ const ProjectDetails = () => {
       <div className="flex flex-col lg:flex-row gap-8 flex-1 items-start">
         {/* LEFT: Project Info */}
         <div className="w-full lg:w-1/4 space-y-6">
-          <div className="bg-white rounded-xl shadow-sm border border-gray-200 p-6">
-            <h2 className="text-lg font-bold text-gray-800 mb-2">About</h2>
-            <p className="text-gray-600 text-sm mb-6">{project.description || 'No description provided.'}</p>
+          <div className="bg-slate-800/80 backdrop-blur-sm border-slate-700/50 rounded-xl shadow-sm border-slate-700/50 p-6">
+            <h2 className="text-lg font-bold text-slate-200 mb-2">About</h2>
+            <p className="text-slate-400 text-sm mb-6">{project.description || 'No description provided.'}</p>
             
-            <h3 className="text-sm font-bold text-gray-900 uppercase tracking-wider mb-3">Team Members ({project.members?.length})</h3>
-            <div className="space-y-3">
+            <h3 className="text-sm font-bold text-slate-100 uppercase tracking-wider mb-4 border-b border-slate-700/50 pb-2">Team Members ({project.members?.length})</h3>
+            
+            {user?.role === 'admin' && (
+              <form onSubmit={handleInvite} className="mb-6 bg-slate-900/50 p-4 rounded-xl border border-slate-700/50">
+                <label className="block text-xs font-bold text-slate-300 mb-2 uppercase tracking-wider">Add Member by Email</label>
+                <div className="flex flex-col gap-2">
+                  <input type="email" required placeholder="user@example.com" className="w-full text-sm bg-slate-900/50 text-slate-100 border border-slate-700/50 rounded-lg px-3 py-2 focus:ring-2 focus:ring-primary/20 focus:border-primary outline-none transition" value={inviteEmail} onChange={e => setInviteEmail(e.target.value)} />
+                  <button type="submit" className="w-full bg-primary text-white py-2 rounded-lg text-sm font-bold hover:bg-indigo-700 shadow-sm transition">Invite</button>
+                </div>
+                {inviteError && <p className="text-xs text-red-400 mt-2 font-medium flex items-center gap-1"><span className="w-1.5 h-1.5 rounded-full bg-danger inline-block"></span>{inviteError}</p>}
+              </form>
+            )}
+
+            <div className="space-y-3 max-h-[400px] overflow-y-auto pr-2 custom-scrollbar">
               {project.members?.map(member => (
-                <div key={member._id} className="flex items-center gap-3">
-                  <div className="w-8 h-8 rounded-full bg-primary/10 flex items-center justify-center text-primary text-sm font-bold">
+                <div key={member._id} className="flex items-center gap-3 p-3 rounded-xl hover:bg-slate-900 border border-transparent hover:border-slate-700/50 transition group cursor-default">
+                  <div className="w-10 h-10 rounded-full bg-gradient-to-br from-primary/20 to-primary/10 flex items-center justify-center text-primary text-sm font-bold shadow-sm border border-primary/10">
                     {member.name.charAt(0).toUpperCase()}
                   </div>
-                  <div>
-                    <p className="text-sm font-medium text-gray-900">{member.name}</p>
-                    <p className="text-xs text-gray-500">{member.email}</p>
+                  <div className="flex-1 min-w-0">
+                    <p className="text-sm font-bold text-slate-100 truncate group-hover:text-primary transition">{member.name}</p>
+                    <p className="text-xs text-slate-400 truncate">{member.email}</p>
                   </div>
                 </div>
               ))}
-              {project.members?.length === 0 && <p className="text-sm text-gray-500">No members added yet.</p>}
+              {project.members?.length === 0 && (
+                <div className="text-center py-6 text-slate-400 bg-slate-900 rounded-xl border border-dashed border-slate-700/50">
+                  <p className="text-sm font-medium">No members added yet.</p>
+                </div>
+              )}
             </div>
           </div>
         </div>
@@ -110,38 +142,39 @@ const ProjectDetails = () => {
         {/* RIGHT: Kanban Board */}
         <div className="w-full lg:w-3/4 flex gap-6 overflow-x-auto pb-4 h-full">
           {columns.map(col => (
-            <div key={col.id} className={`flex-1 min-w-[300px] bg-gray-50/50 rounded-xl border border-gray-200 flex flex-col max-h-[calc(100vh-140px)]`}>
-              <div className={`p-4 border-t-4 ${col.color} bg-white rounded-t-xl border-b border-gray-200 flex justify-between items-center sticky top-0`}>
-                <h3 className="font-bold text-gray-800">{col.title}</h3>
-                <span className="bg-gray-100 text-gray-600 px-2 py-1 rounded-full text-xs font-medium">
+            <div key={col.id} className={`flex-1 min-w-[300px] bg-slate-900/50 rounded-xl border-slate-700/50 flex flex-col max-h-[calc(100vh-140px)]`}>
+              <div className={`p-4 border-t-4 ${col.color} bg-slate-800/80 backdrop-blur-sm border-slate-700/50 rounded-t-xl border-b border-slate-700/50 flex justify-between items-center sticky top-0`}>
+                <h3 className="font-bold text-slate-200">{col.title}</h3>
+                <span className="bg-slate-800 text-slate-400 px-2 py-1 rounded-full text-xs font-medium">
                   {getTasksByStatus(col.id).length}
                 </span>
               </div>
               
               <div className="p-4 flex-1 overflow-y-auto space-y-4">
                 {getTasksByStatus(col.id).map(task => (
-                  <div key={task._id} className="bg-white p-4 rounded-xl shadow-sm border border-gray-200 hover:shadow-md transition group">
-                    <h4 className="font-semibold text-gray-900 mb-2">{task.title}</h4>
-                    {task.description && <p className="text-xs text-gray-500 mb-4 line-clamp-2">{task.description}</p>}
+                  <div key={task._id} className="bg-slate-800/80 backdrop-blur-sm border-slate-700/50 p-4 rounded-xl shadow-sm border-slate-700/50 hover:shadow-md transition group">
+                    <h4 className="font-semibold text-slate-100 mb-2">{task.title}</h4>
+                    {task.description && <p className="text-xs text-slate-400 mb-4 line-clamp-2">{task.description}</p>}
                     
-                    <div className="flex items-center justify-between text-xs text-gray-500 mb-4">
+                    <div className="flex items-center justify-between text-xs text-slate-400 mb-4">
                       <div className="flex items-center gap-1" title="Assigned to">
                         <UserIcon className="w-3.5 h-3.5" />
-                        <span className="font-medium text-gray-700">{task.assignedTo?.name || 'Unassigned'}</span>
+                        <span className="font-medium text-slate-300">{task.assignedTo?.name || 'Unassigned'}</span>
                       </div>
                       {task.dueDate && (
-                        <div className={`flex items-center gap-1 ${isOverdue(task.dueDate) && task.status !== 'completed' ? 'text-danger font-semibold' : ''}`}>
+                        <div className={`flex items-center gap-1 ${isOverdue(task.dueDate) && task.status !== 'completed' ? 'text-red-400 font-semibold' : ''}`}>
                           <Clock className="w-3.5 h-3.5" />
                           {new Date(task.dueDate).toLocaleDateString(undefined, { month: 'short', day: 'numeric' })}
                         </div>
                       )}
                     </div>
                     
-                    <div className="pt-3 border-t border-gray-100">
+                    <div className="pt-3 border-t border-slate-700/50">
                       <select
-                        className="w-full text-xs bg-gray-50 border border-gray-200 rounded-lg px-2 py-1.5 focus:ring-primary outline-none"
+                        className="w-full text-xs bg-slate-900 text-slate-100 border border-slate-700/50 rounded-lg px-2 py-1.5 focus:ring-primary outline-none disabled:opacity-50 disabled:cursor-not-allowed"
                         value={task.status}
                         onChange={(e) => handleStatusChange(task._id, e.target.value)}
+                        disabled={task.status === 'completed'}
                       >
                         <option value="pending">Move to To Do</option>
                         <option value="in-progress">Move to In Progress</option>
@@ -151,7 +184,7 @@ const ProjectDetails = () => {
                   </div>
                 ))}
                 {getTasksByStatus(col.id).length === 0 && (
-                  <div className="text-center py-8 text-sm text-gray-400 border-2 border-dashed border-gray-200 rounded-xl">
+                  <div className="text-center py-8 text-sm text-slate-400 border-2 border-dashed border-slate-700/50 rounded-xl">
                     No tasks here
                   </div>
                 )}
@@ -164,34 +197,34 @@ const ProjectDetails = () => {
       {/* Simple Task Modal */}
       {showTaskModal && (
         <div className="fixed inset-0 bg-black/50 flex items-center justify-center z-50 p-4">
-          <div className="bg-white rounded-xl shadow-xl w-full max-w-md p-6">
-            <h2 className="text-xl font-bold text-gray-900 mb-4">Create Task</h2>
+          <div className="bg-slate-800/80 backdrop-blur-sm border-slate-700/50 rounded-xl shadow-xl w-full max-w-md p-6">
+            <h2 className="text-xl font-bold text-slate-100 mb-4">Create Task</h2>
             <form onSubmit={handleCreateTask} className="space-y-4">
               <div>
-                <label className="block text-sm font-medium text-gray-700 mb-1">Title</label>
-                <input required type="text" className="w-full px-3 py-2 border rounded-lg focus:ring-primary outline-none" 
+                <label className="block text-sm font-medium text-slate-300 mb-1">Title</label>
+                <input required type="text" className="w-full px-3 py-2 bg-slate-900/50 text-slate-100 border border-slate-700/50 rounded-lg focus:ring-primary outline-none" 
                   value={newTask.title} onChange={e => setNewTask({...newTask, title: e.target.value})} />
               </div>
               <div>
-                <label className="block text-sm font-medium text-gray-700 mb-1">Description</label>
-                <textarea className="w-full px-3 py-2 border rounded-lg focus:ring-primary outline-none" rows="2"
+                <label className="block text-sm font-medium text-slate-300 mb-1">Description</label>
+                <textarea className="w-full px-3 py-2 bg-slate-900/50 text-slate-100 border border-slate-700/50 rounded-lg focus:ring-primary outline-none" rows="2"
                   value={newTask.description} onChange={e => setNewTask({...newTask, description: e.target.value})} />
               </div>
               <div>
-                <label className="block text-sm font-medium text-gray-700 mb-1">Assignee</label>
-                <select className="w-full px-3 py-2 border rounded-lg focus:ring-primary outline-none"
+                <label className="block text-sm font-medium text-slate-300 mb-1">Assignee</label>
+                <select className="w-full px-3 py-2 bg-slate-900/50 text-slate-100 border border-slate-700/50 rounded-lg focus:ring-primary outline-none"
                   value={newTask.assignedTo} onChange={e => setNewTask({...newTask, assignedTo: e.target.value})}>
                   <option value="">Unassigned</option>
-                  {project.members?.map(m => <option key={m._id} value={m._id}>{m.name}</option>)}
+                  {project.members?.map(m => <option key={m._id} value={m._id} className="bg-slate-900">{m.name}</option>)}
                 </select>
               </div>
               <div>
-                <label className="block text-sm font-medium text-gray-700 mb-1">Due Date</label>
-                <input type="date" className="w-full px-3 py-2 border rounded-lg focus:ring-primary outline-none"
+                <label className="block text-sm font-medium text-slate-300 mb-1">Due Date</label>
+                <input type="date" className="w-full px-3 py-2 bg-slate-900/50 text-slate-100 border border-slate-700/50 rounded-lg focus:ring-primary outline-none"
                   value={newTask.dueDate} onChange={e => setNewTask({...newTask, dueDate: e.target.value})} />
               </div>
               <div className="flex gap-3 pt-4">
-                <button type="button" onClick={() => setShowTaskModal(false)} className="flex-1 bg-gray-100 text-gray-700 py-2 rounded-lg font-medium hover:bg-gray-200">Cancel</button>
+                <button type="button" onClick={() => setShowTaskModal(false)} className="flex-1 bg-slate-800 text-slate-300 py-2 rounded-lg font-medium hover:bg-gray-200">Cancel</button>
                 <button type="submit" className="flex-1 bg-primary text-white py-2 rounded-lg font-medium hover:bg-indigo-700">Create Task</button>
               </div>
             </form>

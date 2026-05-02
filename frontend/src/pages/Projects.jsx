@@ -47,8 +47,8 @@ const Projects = () => {
     <div className="max-w-6xl">
       <div className="flex justify-between items-center mb-8">
         <div>
-          <h1 className="text-3xl font-bold text-gray-900">Projects</h1>
-          <p className="text-gray-500 mt-1">Manage your team's collaborative workspaces.</p>
+          <h1 className="text-3xl font-bold text-slate-100">Projects</h1>
+          <p className="text-slate-400 mt-1">Manage your team's collaborative workspaces.</p>
         </div>
         {user?.role === 'admin' && (
           <button
@@ -61,21 +61,21 @@ const Projects = () => {
       </div>
 
       {showForm && user?.role === 'admin' && (
-        <div className="bg-white p-6 rounded-2xl shadow-sm border border-gray-100 mb-8 max-w-2xl">
-          <h2 className="text-xl font-bold mb-4 text-gray-800">Create New Project</h2>
+        <div className="bg-slate-800/80 backdrop-blur-sm border-slate-700/50 p-6 rounded-2xl shadow-sm border-slate-700/50 mb-8 max-w-2xl">
+          <h2 className="text-xl font-bold mb-4 text-slate-200">Create New Project</h2>
           <form onSubmit={handleCreate} className="space-y-4">
             <div>
-              <label className="block text-gray-700 text-sm font-medium mb-1">Project Name</label>
+              <label className="block text-slate-300 text-sm font-medium mb-1">Project Name</label>
               <input
                 type="text" required
-                className="w-full px-4 py-2 border border-gray-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-primary/20 focus:border-primary transition"
+                className="w-full px-4 py-2 bg-slate-900/50 text-slate-100 border border-slate-700/50 rounded-xl focus:outline-none focus:ring-2 focus:ring-primary/20 focus:border-primary transition"
                 value={name} onChange={(e) => setName(e.target.value)}
               />
             </div>
             <div>
-              <label className="block text-gray-700 text-sm font-medium mb-1">Description</label>
+              <label className="block text-slate-300 text-sm font-medium mb-1">Description</label>
               <textarea
-                className="w-full px-4 py-2 border border-gray-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-primary/20 focus:border-primary transition"
+                className="w-full px-4 py-2 bg-slate-900/50 text-slate-100 border border-slate-700/50 rounded-xl focus:outline-none focus:ring-2 focus:ring-primary/20 focus:border-primary transition"
                 rows="3" value={description} onChange={(e) => setDescription(e.target.value)}
               ></textarea>
             </div>
@@ -88,14 +88,14 @@ const Projects = () => {
 
       <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-6">
         {projects.map((project) => (
-          <div key={project._id} className="bg-white rounded-2xl shadow-sm border border-gray-100 p-6 flex flex-col hover:shadow-md transition group">
-            <h3 className="text-xl font-bold text-gray-900 mb-2 group-hover:text-primary transition">{project.name}</h3>
-            <p className="text-gray-500 text-sm mb-6 flex-1 line-clamp-2">
+          <div key={project._id} className="bg-slate-800/80 backdrop-blur-sm border-slate-700/50 rounded-2xl shadow-sm border-slate-700/50 p-6 flex flex-col hover:shadow-md transition group">
+            <h3 className="text-xl font-bold text-slate-100 mb-2 group-hover:text-primary transition">{project.name}</h3>
+            <p className="text-slate-400 text-sm mb-6 flex-1 line-clamp-2">
               {project.description || 'No description provided.'}
             </p>
             
             <div className="flex items-center justify-between pt-4 border-t border-gray-50">
-              <div className="flex items-center gap-2 text-sm text-gray-500">
+              <div className="flex items-center gap-2 text-sm text-slate-400">
                 <Users className="w-4 h-4" />
                 <span>{project.members?.length || 0} Members</span>
               </div>
@@ -109,9 +109,9 @@ const Projects = () => {
           </div>
         ))}
         {projects.length === 0 && (
-          <div className="col-span-full py-16 text-center text-gray-500 bg-white rounded-2xl border border-dashed border-gray-200">
-            <FolderKanban className="w-12 h-12 mx-auto text-gray-300 mb-3" />
-            <p className="text-lg font-medium text-gray-900">No projects yet</p>
+          <div className="col-span-full py-16 text-center text-slate-400 bg-slate-800/80 backdrop-blur-sm border-slate-700/50 rounded-2xl border border-dashed border-slate-700/50">
+            <FolderKanban className="w-12 h-12 mx-auto text-slate-300 mb-3" />
+            <p className="text-lg font-medium text-slate-100">No projects yet</p>
             <p>Get started by creating a new collaborative project.</p>
           </div>
         )}

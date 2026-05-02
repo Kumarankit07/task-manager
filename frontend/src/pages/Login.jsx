@@ -27,18 +27,18 @@ const Login = () => {
 
   return (
     <div className="min-h-screen flex items-center justify-center bg-background py-12 px-4 sm:px-6 lg:px-8">
-      <div className="max-w-md w-full space-y-8 bg-white p-10 rounded-3xl shadow-xl shadow-gray-200/50 border border-gray-100">
+      <div className="max-w-md w-full space-y-8 bg-slate-800/80 backdrop-blur-sm border-slate-700/50 p-10 rounded-3xl shadow-xl shadow-gray-200/50 border-slate-700/50">
         <div className="text-center">
           <div className="mx-auto flex items-center justify-center h-16 w-16 rounded-2xl bg-primary/10 mb-4">
             <CheckSquare className="h-8 w-8 text-primary" />
           </div>
-          <h2 className="text-3xl font-extrabold text-gray-900 tracking-tight">Welcome back</h2>
-          <p className="mt-2 text-sm text-gray-500">Sign in to manage your team's tasks</p>
+          <h2 className="text-3xl font-extrabold text-slate-100 tracking-tight">Welcome back</h2>
+          <p className="mt-2 text-sm text-slate-400">Sign in to manage your team's tasks</p>
         </div>
         
         <form className="mt-8 space-y-6" onSubmit={handleSubmit}>
           {error && (
-            <div className="bg-red-50 text-danger text-sm p-4 rounded-xl border border-red-100 flex items-center gap-2">
+            <div className="bg-red-50 text-red-400 text-sm p-4 rounded-xl border border-red-100 flex items-center gap-2">
               <div className="w-2 h-2 rounded-full bg-danger"></div>
               {error}
             </div>
@@ -46,19 +46,19 @@ const Login = () => {
           
           <div className="space-y-4">
             <div>
-              <label className="block text-sm font-medium text-gray-700 mb-1">Email address</label>
+              <label className="block text-sm font-medium text-slate-300 mb-1">Email address</label>
               <input
                 type="email" required
-                className="w-full px-4 py-3 border border-gray-200 rounded-xl focus:ring-2 focus:ring-primary/20 focus:border-primary outline-none transition"
+                className="w-full px-4 py-3 bg-slate-900/50 text-slate-100 border-slate-700/50 rounded-xl focus:ring-2 focus:ring-primary/20 focus:border-primary outline-none transition"
                 placeholder="you@example.com"
                 value={email} onChange={(e) => setEmail(e.target.value)}
               />
             </div>
             <div>
-              <label className="block text-sm font-medium text-gray-700 mb-1">Password</label>
+              <label className="block text-sm font-medium text-slate-300 mb-1">Password</label>
               <input
                 type="password" required
-                className="w-full px-4 py-3 border border-gray-200 rounded-xl focus:ring-2 focus:ring-primary/20 focus:border-primary outline-none transition"
+                className="w-full px-4 py-3 bg-slate-900/50 text-slate-100 border-slate-700/50 rounded-xl focus:ring-2 focus:ring-primary/20 focus:border-primary outline-none transition"
                 placeholder="••••••••"
                 value={password} onChange={(e) => setPassword(e.target.value)}
               />
@@ -77,7 +77,7 @@ const Login = () => {
         </form>
         
         <div className="text-center text-sm">
-          <p className="text-gray-500">
+          <p className="text-slate-400">
             Don't have an account?{' '}
             <Link to="/signup" className="font-bold text-primary hover:text-indigo-700 transition">
               Sign up

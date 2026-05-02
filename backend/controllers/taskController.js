@@ -9,17 +9,19 @@ const getTasks = async (req, res) => {
     let query = {};
     
     // If admin, can see all tasks or filter by project
-    // If member, can only see tasks assigned to them or in projects they belong to
+    // If member, can only see tasks assigned to them on the global page, 
+    // or all tasks within a project they belong to on the project kanban board
     if (req.user.role !== 'admin') {
       const projects = await Project.find({ members: req.user.id });
       const projectIds = projects.map(p => p._id);
       
-      query = {
-        $or: [
-          { assignedTo: req.user.id },
-          { projectId: { $in: projectIds } }
-        ]
-      };
+      if (req.query.projectId) {
+        // Viewing a specific project kanban board
+        query = { projectId: { $in: projectIds } };
+      } else {
+        // Viewing the global tasks list
+        query = { assignedTo: req.user.id };
+      }
     }
 
     // Optional query filters

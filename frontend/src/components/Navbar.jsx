@@ -14,7 +14,7 @@ const Navbar = () => {
   if (!user) return null;
 
   return (
-    <nav className="bg-white shadow">
+    <nav className="bg-slate-800/80 backdrop-blur-sm border-slate-700/50 shadow">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         <div className="flex justify-between h-16">
           <div className="flex">
@@ -22,13 +22,13 @@ const Navbar = () => {
               <span className="text-xl font-bold text-primary">TaskMaster</span>
             </div>
             <div className="hidden sm:-my-px sm:ml-6 sm:flex sm:space-x-8">
-              <Link to="/dashboard" className="border-transparent text-gray-500 hover:border-gray-300 hover:text-gray-700 inline-flex items-center px-1 pt-1 border-b-2 text-sm font-medium">
+              <Link to="/dashboard" className="border-transparent text-slate-400 hover:border-slate-600/50 hover:text-slate-300 inline-flex items-center px-1 pt-1 border-b-2 text-sm font-medium">
                 Dashboard
               </Link>
-              <Link to="/projects" className="border-transparent text-gray-500 hover:border-gray-300 hover:text-gray-700 inline-flex items-center px-1 pt-1 border-b-2 text-sm font-medium">
+              <Link to="/projects" className="border-transparent text-slate-400 hover:border-slate-600/50 hover:text-slate-300 inline-flex items-center px-1 pt-1 border-b-2 text-sm font-medium">
                 Projects
               </Link>
-              <Link to="/tasks" className="border-transparent text-gray-500 hover:border-gray-300 hover:text-gray-700 inline-flex items-center px-1 pt-1 border-b-2 text-sm font-medium">
+              <Link to="/tasks" className="border-transparent text-slate-400 hover:border-slate-600/50 hover:text-slate-300 inline-flex items-center px-1 pt-1 border-b-2 text-sm font-medium">
                 Tasks
               </Link>
             </div>
@@ -36,12 +36,12 @@ const Navbar = () => {
           <div className="hidden sm:ml-6 sm:flex sm:items-center">
             <div className="ml-3 relative flex items-center gap-4">
               <div className="text-sm">
-                <span className="block font-medium text-gray-700">{user.name}</span>
-                <span className="block text-xs text-gray-500 capitalize">{user.role}</span>
+                <span className="block font-medium text-slate-300">{user.name}</span>
+                <span className="block text-xs text-slate-400 capitalize">{user.role}</span>
               </div>
               <button
                 onClick={handleLogout}
-                className="bg-white p-1 rounded-full text-gray-400 hover:text-gray-500 focus:outline-none"
+                className="bg-slate-800/80 backdrop-blur-sm border-slate-700/50 p-1 rounded-full text-slate-400 hover:text-slate-400 focus:outline-none"
               >
                 Logout
               </button>
